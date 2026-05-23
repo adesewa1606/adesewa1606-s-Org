@@ -1,0 +1,6 @@
+{
+  "name": "Jumia Marketplace",
+  "description": "A modern multivendor ecommerce marketplace inspired by Jumia.com, with multi-category product collections, shopper/vendor/admin portals, and clean persistent data flows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

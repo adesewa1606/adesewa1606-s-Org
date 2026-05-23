@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profiles registered on Jumia Marketplace.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique identifier for user, matches Auth UID." },
+        "name": { "type": "string", "description": "Full name of the shopper or vendor." },
+        "email": { "type": "string", "description": "Email address of the user." },
+        "role": { "type": "string", "enum": ["shopper", "vendor", "admin"], "description": "Access control role of the user." },
+        "phone": { "type": "string", "description": "Contact phone number." },
+        "address": { "type": "string", "description": "Physical shipping index or billing address." },
+        "storeName": { "type": "string", "description": "Vendor-specific storefront name." },
+        "storeDescription": { "type": "string", "description": "Vendor-specific store bio or summary." },
+        "storeLogo": { "type": "string", "description": "Logo URL of the vendor's storefront." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Registration date." }
+      },
+      "required": ["uid", "name", "email", "role", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Product listing information added by vendors.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique product identification ID." },
+        "title": { "type": "string", "description": "Name / head-display title of product." },
+        "description": { "type": "string", "description": "Full sales description of the item." },
+        "price": { "type": "number", "description": "Price tag in NGN." },
+        "originalPrice": { "type": "number", "description": "Original crossed-out price label." },
+        "discount": { "type": "number", "description": "Computed percentage discount." },
+        "category": { "type": "string", "description": "Category categorization slug." },
+        "image": { "type": "string", "description": "Main presentation image URL." },
+        "rating": { "type": "number", "description": "Aggregated reviews stars rating." },
+        "reviewsCount": { "type": "number", "description": "Grand total of review submissions." },
+        "vendorId": { "type": "string", "description": "UID of vendor who owns this product listing." },
+        "vendorName": { "type": "string", "description": "Presentational name of the vendor." },
+        "stock": { "type": "number", "description": "Remaining stock count in inventory." },
+        "brand": { "type": "string", "description": "Brand manufacturer name." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Created and submitted timestamp." },
+        "isApproved": { "type": "boolean", "description": "Has this product been approved by admins." }
+      },
+      "required": ["id", "title", "price", "category", "image", "vendorId", "vendorName", "stock", "createdAt", "isApproved"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase invoice order details.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique system-generated order number." },
+        "shopperId": { "type": "string", "description": "UID of the ordering shopper." },
+        "shopperName": { "type": "string", "description": "Presentational name of the shopper." },
+        "shopperEmail": { "type": "string", "description": "Email of the billing shopper." },
+        "items": { "type": "string", "description": "JSON serialized or embedded purchase items list." },
+        "vendorIds": { "type": "array", "items": { "type": "string" }, "description": "Pre-indexed array of vendors for secure role querying." },
+        "totalAmount": { "type": "number", "description": "Grand total billing in NGN." },
+        "status": { "type": "string", "enum": ["pending", "processing", "shipped", "delivered", "cancelled"], "description": "The processing status of this order." },
+        "paymentMethod": { "type": "string", "enum": ["card", "cash_on_delivery", "bank_transfer"] },
+        "shippingAddress": { "type": "string", "description": "JSON serialized or nested shipping address object." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Purchase submission timestamp." }
+      },
+      "required": ["id", "shopperId", "shopperName", "shopperEmail", "totalAmount", "status", "paymentMethod", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Access to users collection keyed by auth user ID."
+    },
+    "products/{productId}": {
+      "schema": "Product",
+      "description": "Marketplace products listings."
+    },
+    "orders/{orderId}": {
+      "schema": "Order",
+      "description": "Transactions order records."
+    }
+  }
+}

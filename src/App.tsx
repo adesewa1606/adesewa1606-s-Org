@@ -64,6 +64,7 @@ import AdminDashboard from './components/AdminDashboard';
 import AuthScreen from './components/AuthScreen';
 import WishlistView from './components/WishlistView';
 import OrdersView from './components/OrdersView';
+import QuickCart from './components/QuickCart';
 import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
 
@@ -397,6 +398,24 @@ function MainContent() {
     showToast('Store review submitted! Thank you for your feedback.', 'success');
   };
 
+  const handleReorder = (order: Order) => {
+    let addCount = 0;
+    order.items.forEach(item => {
+      const product = products.find(p => p.id === item.productId);
+      if (product) {
+        handleAddToCart(product, item.quantity);
+        addCount++;
+      }
+    });
+    
+    if (addCount > 0) {
+      showToast(`${addCount} items from previous order added to cart`, 'success');
+      setActiveTab('cart');
+    } else {
+      showToast('Items from this order are no longer available in the catalog.', 'error');
+    }
+  };
+
   // Product Selection drill downs
   const handleProductCardClick = (product: Product) => {
     setSelectedProduct(product);
@@ -411,7 +430,7 @@ function MainContent() {
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${isDarkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-[#f1f1f2] text-[#313133]'} flex flex-col justify-between font-sans`}>
+    <div className={`min-h-screen transition-colors duration-500 ${isDarkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-[#f4f7fa] text-[#1a1a21]'} flex flex-col justify-between font-sans selection:bg-orange-100 selection:text-orange-900`}>
       {/* Full Page Transition Loader Overlay */}
       <AnimatePresence>
         {isPageLoading && (
@@ -478,7 +497,10 @@ function MainContent() {
       />
 
       {/* Primary Page Canvas */}
-      <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 pb-24">
+      <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 pb-24 relative overflow-hidden">
+        {/* Subtle decorative background elements for professionalism */}
+        <div className="absolute top-0 right-0 w-1/2 h-1/2 bg-gradient-to-br from-orange-500/5 to-transparent pointer-events-none -z-10" />
+        <div className="absolute bottom-0 left-0 w-1/3 h-1/3 bg-gradient-to-tr from-orange-500/5 to-transparent pointer-events-none -z-10" />
         
         {!currentUser ? (
           /* VIEW 5: SECURITY USER ACCESS SIGN-IN SCREEN (forced before access to website) */
@@ -567,18 +589,35 @@ function MainContent() {
               </div>
             )}
 
-            {/* VIEW 2: PRODUCT LISTING CATALOG */}
+            {/* VIEW 2: PRODUCT LISTING CATALOG WITH DUAL-PANE DESKTOP OPTIMIZATION */}
             {activeTab === 'shop' && (
-              <ProductListing
-                products={products}
-                activeCategory="All"
-                onSelectCategory={() => {}}
-                searchQuery={searchQuery}
-                onProductClick={handleProductCardClick}
-                onAddToCart={handleAddToCart}
-                wishlist={wishlist}
-                onToggleWishlist={handleToggleWishlist}
-              />
+              <div className="flex flex-col lg:flex-row gap-6 items-start">
+                <div className="flex-1 w-full">
+                  <ProductListing
+                    products={products}
+                    activeCategory="All"
+                    onSelectCategory={() => {}}
+                    searchQuery={searchQuery}
+                    onProductClick={handleProductCardClick}
+                    onAddToCart={handleAddToCart}
+                    wishlist={wishlist}
+                    onToggleWishlist={handleToggleWishlist}
+                  />
+                </div>
+                
+                {/* Desktop Sidebar: Quick Cart Integration */}
+                <div className="hidden lg:block w-[320px] shrink-0 sticky top-28">
+                  <QuickCart 
+                    cart={cart}
+                    onUpdateQty={handleUpdateCartQty}
+                    onRemoveItem={handleRemoveFromCart}
+                    onViewFullCart={() => setActiveTab('cart')}
+                    onCheckout={() => {
+                      if (cart.length > 0) setActiveTab('cart');
+                    }}
+                  />
+                </div>
+              </div>
             )}
 
             {/* VIEW 3: PRODUCT DETAIL OVERVIEW */}
@@ -678,6 +717,7 @@ function MainContent() {
               <OrdersView 
                 orders={orders.filter(o => o.shopperId === currentUser.uid)}
                 onBack={() => setActiveTab('home')}
+                onReorder={handleReorder}
               />
             )}
           </>

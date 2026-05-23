@@ -86,24 +86,27 @@ export default function HeroCarousel({ onSelectCategory, activeCategory }: HeroC
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8 mt-2">
       {/* Sidebar Categories Column */}
-      <div className="bg-white rounded-md shadow-sm border border-gray-200 p-1.5 lg:col-span-1 hidden lg:block">
-        <h2 className="text-xs font-bold text-gray-400 px-3 py-1.5 uppercase tracking-wider border-b border-gray-100 mb-2">
-          Categories
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-150 dark:border-slate-800 p-2 lg:col-span-1 hidden lg:block overflow-hidden relative">
+        <div className="absolute top-0 right-0 w-12 h-12 bg-orange-500/5 rounded-full -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+        <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] px-4 py-2.5 border-b border-slate-50 dark:border-slate-800 mb-2">
+          Product Categories
         </h2>
         <nav className="space-y-0.5">
           <button
             onClick={() => selectCategory('All')}
-            className={`w-full flex items-center justify-between px-3 py-1.5 rounded text-xs font-bold transition-colors cursor-pointer ${
+            className={`w-full group flex items-center justify-between px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-tight transition-all cursor-pointer ${
               activeCategory === 'All'
-                ? 'bg-orange-50 text-[#f68b1e]'
-                : 'text-gray-700 hover:bg-gray-50'
+                ? 'bg-orange-50 dark:bg-orange-500/10 text-[#f68b1e]'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
-            <div className="flex items-center gap-2">
-              <Percent className="h-3.5 w-3.5 text-orange-500" />
-              <span>All Products & Deals</span>
+            <div className="flex items-center gap-3">
+              <div className="p-1.5 rounded-lg bg-orange-500/10 group-hover:bg-orange-500/20 transition-colors">
+                <Percent className="h-3.5 w-3.5 text-orange-600" />
+              </div>
+              <span>Exclusive Deals</span>
             </div>
-            <ChevronRight className="h-3 w-3 opacity-50" />
+            <ChevronRight className={`h-3 w-3 opacity-30 group-hover:opacity-100 transition-opacity ${activeCategory === 'All' ? 'opacity-100' : ''}`} />
           </button>
 
           {CATEGORY_ITEMS.map((item) => {

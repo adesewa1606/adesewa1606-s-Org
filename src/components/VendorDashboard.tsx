@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Store, 
   Plus, 
@@ -23,7 +23,8 @@ import {
   CreditCard,
   Target,
   Settings,
-  HelpCircle
+  HelpCircle,
+  X
 } from 'lucide-react';
 import { Product, Order, OrderStatus, UserProfile } from '../types';
 import { useToast } from './Toast';
@@ -65,7 +66,7 @@ export default function VendorDashboard({
     setIsProcessingOnboarding(true);
     try {
       await onUpdateProfile({ hasCompletedOnboarding: true });
-      showToast('Marketplace account activated! Welcome to the Jumia Vendor Suite.', 'success');
+      showToast('Merchant account activated! Welcome to the Official Vendor Interface.', 'success');
     } catch (err) {
       showToast('Account activation failed. Please try again.', 'error');
     } finally {
@@ -84,8 +85,8 @@ export default function VendorDashboard({
                 <ShieldCheck className="h-6 w-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-black uppercase tracking-tight">Marketplace Account Activation</h1>
-                <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Step {onboardingStep} of 3</p>
+                <h1 className="text-xl font-black uppercase tracking-tight font-display">Merchant Entry Verification</h1>
+                <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Step {onboardingStep} of 3</p>
               </div>
             </div>
 
@@ -259,6 +260,20 @@ export default function VendorDashboard({
   const vendorProducts = products.filter(p => p.vendorId === vendorId);
   const vendorOrders = orders.filter(o => o.items.some(item => item.vendorId === vendorId));
 
+  // Visual real-time notification for NEW pending orders
+  const seenOrderIdsRef = useRef<Set<string>>(new Set(orders.map(o => o.id)));
+  useEffect(() => {
+    const newPendingOrders = vendorOrders.filter(o => 
+      o.status === 'pending' && !seenOrderIdsRef.current.has(o.id)
+    );
+    newPendingOrders.forEach(order => {
+      showToast(`Marketplace: New order #${order.id.slice(0, 8)} received from ${order.shopperName}`, 'success');
+      seenOrderIdsRef.current.add(order.id);
+    });
+    // Sync ref
+    orders.forEach(o => seenOrderIdsRef.current.add(o.id));
+  }, [orders, vendorOrders, showToast]);
+
   // Compute stats
   const totalRevenue = vendorOrders
     .filter(o => o.status !== 'cancelled')
@@ -277,6 +292,8 @@ export default function VendorDashboard({
         .reduce((sum, item) => sum + item.quantity, 0);
       return total + count;
     }, 0);
+
+  const lowStockProducts = vendorProducts.filter(p => p.stock < 5);
 
   const formatNaira = (amount: number) => {
     return '₦' + amount.toLocaleString('en-US');
@@ -529,6 +546,40 @@ export default function VendorDashboard({
                 </div>
               </div>
             </div>
+
+            {/* Low Stock Alert Section */}
+            {lowStockProducts.length > 0 && (
+              <div className="bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 rounded-xl p-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-500">
+                <div className="flex items-center gap-2 text-red-700 dark:text-red-400">
+                  <AlertCircle className="h-5 w-5" />
+                  <h3 className="font-extrabold text-sm uppercase tracking-tight">Critical Inventory Shortage Alert</h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {lowStockProducts.map(product => (
+                    <div key={product.id} className="bg-white dark:bg-slate-900 p-3 rounded-lg border border-red-200 dark:border-red-900/30 flex items-center justify-between shadow-sm">
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 bg-gray-50 dark:bg-slate-800 rounded-lg p-1 flex items-center justify-center border border-gray-100 dark:border-slate-800">
+                          <img src={product.image} className="max-h-full max-w-full object-contain" alt="" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-black text-gray-900 dark:text-gray-100 truncate max-w-[120px] sm:max-w-[200px]">{product.title}</p>
+                          <p className="text-[10px] text-red-600 font-bold uppercase tracking-tight">{product.stock} Units Remaining</p>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={() => {
+                          setActiveTab('products');
+                          startEditProduct(product);
+                        }}
+                        className="px-3 py-1.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[9px] font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-all cursor-pointer whitespace-nowrap active:scale-95"
+                      >
+                        Replenish
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Custom SVG Earnings Graph */}
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-800 p-6 shadow-sm">

@@ -98,20 +98,27 @@ export default function Header({
             setActiveTab('home');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="text-[#f68b1e] font-black text-3xl tracking-tighter cursor-pointer flex items-center select-none shrink-0 uppercase"
+          className="group cursor-pointer flex items-center select-none shrink-0"
         >
-          JUMIA
+          <div className="flex flex-col -space-y-1">
+            <span className="text-[#f68b1e] font-[1000] text-3xl tracking-tighter uppercase font-display leading-none group-hover:scale-105 transition-transform origin-left">
+              JUMIA
+            </span>
+            <span className="text-[8px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.4em] translate-x-0.5">
+              Marketplace
+            </span>
+          </div>
         </div>
 
         {/* Global Search Bar */}
-        <div className="flex-1 flex max-w-2xl">
+        <div className="flex-1 flex max-w-2xl group">
           <div className="relative flex-1">
-            <span className="absolute left-3 top-2.5 text-gray-400">
+            <span className="absolute left-3.5 top-3 text-slate-400 group-focus-within:text-[#f68b1e] transition-colors">
               <Search className="h-4 w-4" />
             </span>
             <input
               type="text"
-              placeholder="Search products, brands and categories..."
+              placeholder="Search premium products, official brands and store categories..."
               value={searchQuery}
               onChange={(e) => {
                 onSearch(e.target.value);
@@ -119,16 +126,16 @@ export default function Header({
                   setActiveTab('shop');
                 }
               }}
-              className="w-full border border-gray-300 rounded-l py-2 pl-9 pr-4 outline-none focus:border-[#f68b1e] text-sm"
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-l-xl py-2.5 pl-10 pr-4 outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-[#f68b1e] text-sm font-medium transition-all shadow-inner placeholder:text-slate-400 placeholder:font-medium"
             />
           </div>
           <button 
             onClick={() => {
               if (activeTab !== 'shop') setActiveTab('shop');
             }}
-            className="bg-[#f68b1e] hover:bg-[#e07b16] text-white px-6 rounded-r font-bold text-sm shadow-sm transition-colors uppercase shrink-0"
+            className="bg-[#f68b1e] hover:bg-[#e07b16] text-white px-8 rounded-r-xl font-black text-[10px] shadow-lg shadow-orange-500/10 transition-all uppercase shrink-0 tracking-widest active:scale-95"
           >
-            SEARCH
+            Search
           </button>
         </div>
 

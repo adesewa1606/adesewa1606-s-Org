@@ -292,23 +292,29 @@ function MainContent() {
       return;
     }
 
+    let isNew = false;
     setCart((prev) => {
       const existingIdx = prev.findIndex((item) => item.product.id === product.id);
       if (existingIdx > -1) {
         const updated = [...prev];
         updated[existingIdx].quantity += quantity;
-        showToast(`Updated quantity for ${product.title} in your cart!`, 'success', {
-          productImage: product.image,
-          productTitle: product.title
-        });
         return updated;
       }
+      isNew = true;
+      return [...prev, { product, quantity }];
+    });
+
+    if (isNew) {
       showToast(`Successfully added ${product.title} to your cart basket!`, 'success', {
         productImage: product.image,
         productTitle: product.title
       });
-      return [...prev, { product, quantity }];
-    });
+    } else {
+      showToast(`Updated quantity for ${product.title} in your cart!`, 'success', {
+        productImage: product.image,
+        productTitle: product.title
+      });
+    }
   };
 
   const handleUpdateCartQty = (productId: string, quantity: number) => {
